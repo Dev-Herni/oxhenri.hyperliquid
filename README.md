@@ -21,15 +21,21 @@ git clone https://github.com/Dev-Herni/oxhenri.hyperliquid.git \
   ~/.config/omarchy/plugins/oxhenri.hyperliquid
 ```
 
-Build the sidecar virtualenv:
+Or install directly:
 
 ```sh
-python3 -m venv ~/.local/share/omarchy-hyperliquid/venv
-~/.local/share/omarchy-hyperliquid/venv/bin/pip install -r \
-  ~/.config/omarchy/plugins/oxhenri.hyperliquid/requirements.txt
+omarchy plugin add https://github.com/Dev-Herni/oxhenri.hyperliquid.git --enable --yes
 ```
 
+On first launch the service builds its own Python environment: it creates
+`~/.local/share/omarchy-hyperliquid/venv`, installs the SDK from
+`requirements.txt`, then starts the sidecar. This needs `python3` and network
+access once; afterwards startup is instant. To force a reinstall, delete the
+venv folder.
+
 Then enable **Hyperliquid** as a bar widget from the Omarchy plugin drawer.
+The bar shows "Checking Python environment..." / install progress until the
+sidecar is up.
 
 ## Configuration
 

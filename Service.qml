@@ -25,8 +25,9 @@ Item {
   readonly property string pluginDir: manifest && manifest.__sourceDir
     ? String(manifest.__sourceDir)
     : Quickshell.env("HOME") + "/.config/omarchy/plugins/oxhenri.hyperliquid"
-  readonly property string pythonPath: Quickshell.env("HOME")
-    + "/.local/share/omarchy-hyperliquid/venv/bin/python"
+  readonly property string venvDir: Quickshell.env("HOME")
+    + "/.local/share/omarchy-hyperliquid/venv"
+  readonly property string pythonPath: venvDir + "/bin/python"
 
   // ---------------------------------------------------------------- settings
 
@@ -136,6 +137,52 @@ Item {
 
   // ---------------------------------------------------------------- daemon
 
+  // First run on a fresh machine: build the virtualenv and install the SDK
+  // before the sidecar can start. Later runs take the fast path (venv exists
+  // and hyperliquid imports) and go straight to the daemon.
+  function prepareAndStart() {
+    if (daemonProc.running || setupProc.running) return
+    lastError = "Checking Python environment..."
+    setupProc.running = true
+  }
+
+  property Process setupProc: Process {
+    id: setupProc
+    command: ["bash", "-c",
+      "set -e\n" +
+      "PY=" + JSON.stringify(root.venvDir + "/bin/python") + "\n" +
+      "if [ ! -x \"$PY\" ]; then\n" +
+      "  echo \"status: Creating Python environment...\"\n" +
+      "  python3 -m venv " + JSON.stringify(root.venvDir) + "\n" +
+      "fi\n" +
+      "if ! \"$PY\" -c \"import hyperliquid\" >/dev/null 2>&1; then\n" +
+      "  echo \"status: Installing Hyperliquid SDK (first run)...\"\n" +
+      "  \"$PY\" -m pip install --quiet --disable-pip-version-check -r " +
+        JSON.stringify(root.pluginDir + "/requirements.txt") + "\n" +
+      "fi\n" +
+      "echo ok"]
+
+    stdout: SplitParser {
+      splitMarker: "\n"
+      onRead: function(data) {
+        var line = String(data).trim()
+        if (line.indexOf("status:") === 0) root.lastError = line.substring(8).trim()
+      }
+    }
+    stderr: SplitParser {
+      splitMarker: "\n"
+      onRead: function(data) { console.warn(root.pluginId + " setup:", data) }
+    }
+
+    onExited: function(exitCode, exitStatus) {
+      if (exitCode === 0) {
+        root.daemonProc.running = true
+      } else {
+        root.lastError = "Python environment setup failed - see journalctl --user for details"
+      }
+    }
+  }
+
   property string pendingRestart: ""
 
   function sendCommand(obj, callback) {
@@ -242,12 +289,12 @@ Item {
       if (root.pendingRestart !== "stop") restartDelay.restart()
     }
 
-    Component.onCompleted: running = true
+    Component.onCompleted: root.prepareAndStart()
   }
 
   property Timer restartDelay: Timer {
     interval: 3000
-    onTriggered: root.daemonProc.running = true
+    onTriggered: root.prepareAndStart()
   }
 
   // Sync the poll interval once whenever the daemon (re)connects or the
