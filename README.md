@@ -37,6 +37,30 @@ Then enable **Hyperliquid** as a bar widget from the Omarchy plugin drawer.
 The bar shows "Checking Python environment..." / install progress until the
 sidecar is up.
 
+## Requirements
+
+- `python3` with `pip` (used once for the first-run SDK install)
+- `libsecret`'s `secret-tool`: API keys are stored only in the OS keyring,
+  never in plaintext files
+- Network access to Hyperliquid's API
+- An API/wallet key, added through the panel when prompted
+
+## Removal
+
+```sh
+omarchy plugin remove oxhenri.hyperliquid --yes
+```
+
+Optionally also delete the auto-built environment (it lives outside the
+plugin folder so updates don't touch it):
+
+```sh
+rm -rf ~/.local/share/omarchy-hyperliquid
+```
+
+Clear stored keyring entries from the panel before removing if you want them
+gone too.
+
 ## Configuration
 
 Set `refreshSeconds` in the bar-widget defaults (default: `20`).
