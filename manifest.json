@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "oxhenri.hyperliquid",
+  "name": "Hyperliquid Positions",
+  "version": "1.0.0",
+  "author": "oxhenri",
+  "license": "MIT",
+  "description": "Hyperliquid perps and spot overview: total unrealized PnL in the bar, positions panel with size, entry, mark, liquidation price and spot balances",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Hyperliquid",
+    "description": "Hyperliquid perps and spot positions overview",
+    "category": "Finance",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "refreshSeconds": 20
+    }
+  }
+}

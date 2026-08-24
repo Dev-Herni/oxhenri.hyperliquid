@@ -1,0 +1,4 @@
+# Python deps for the oxhenri.hyperliquid plugin sidecar.
+# Installed into ~/.local/share/omarchy-hyperliquid/venv
+# Rebuild: python3 -m venv ~/.local/share/omarchy-hyperliquid/venv && pip install -r requirements.txt
+hyperliquid-python-sdk==0.24.0
